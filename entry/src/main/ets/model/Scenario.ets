@@ -25,6 +25,14 @@ export class Scenario {
     return new Scenario(this.id, this.name, this.description, this.icon, this.env.clone(),
       this.isPreset, this.createdAt);
   }
+
+  toJson(): string {
+    return scenarioToJson(this);
+  }
+
+  static fromJson(s: string): Scenario | null {
+    return scenarioFromJson(s);
+  }
 }
 
 interface ScenarioJson {
@@ -57,4 +65,17 @@ export function scenarioFromJson(text: string): Scenario | null {
   } catch (e) {
     return null;
   }
+}
+
+/** 由数据库分列字段重建场景（env 为 JSON 列，坏数据回退安全默认环境） */
+export function scenarioFromParts(id: string, name: string, description: string, icon: string,
+  envJson: string, isPreset: boolean, createdAt: number): Scenario {
+  const parsed: EnvMetrics | null = envFromJson(envJson);
+  const env: EnvMetrics = parsed !== null ? parsed : EnvMetrics.safeDefault();
+  return new Scenario(id, name, description, icon, env, isPreset, createdAt);
+}
+
+/** 场景环境 → JSON 列（Database 使用） */
+export function scenarioEnvJson(s: Scenario): string {
+  return envToJson(s.env);
 }

@@ -1,6 +1,6 @@
 /** 规则模型、条件/动作与执行结果模型 */
-import { DeviceProperty, parseDeviceProperty } from './Device';
-import { MetricType, parseMetric } from './Env';
+import { DeviceProperty, DeviceState, parseDeviceProperty } from './Device';
+import { EnvSpec, MetricType, parseMetric } from './Env';
 
 export enum MatchMode {
   ALL = 'ALL',
@@ -67,6 +67,20 @@ export class Comparator {
   clone(): Comparator {
     return new Comparator(this.metric, this.op, this.value);
   }
+
+  toJson(): string {
+    const j: ComparatorJson = { metric: this.metric, op: this.op, value: this.value };
+    return JSON.stringify(j);
+  }
+
+  static fromJson(s: string): Comparator | null {
+    try {
+      const j = JSON.parse(s) as ComparatorJson;
+      return new Comparator(parseMetric(j.metric), parseCompareOp(j.op), Number(j.value));
+    } catch (e) {
+      return null;
+    }
+  }
 }
 
 /** 单个执行动作，value 统一为字符串，写入前经钳制/校验 */
@@ -84,6 +98,20 @@ export class RuleAction {
 
   clone(): RuleAction {
     return new RuleAction(this.deviceId, this.property, this.value);
+  }
+
+  toJson(): string {
+    const j: RuleActionJson = { deviceId: this.deviceId, property: this.property, value: this.value };
+    return JSON.stringify(j);
+  }
+
+  static fromJson(s: string): RuleAction | null {
+    try {
+      const j = JSON.parse(s) as RuleActionJson;
+      return new RuleAction(j.deviceId, parseDeviceProperty(j.property), j.value);
+    } catch (e) {
+      return null;
+    }
   }
 }
 
@@ -156,6 +184,14 @@ export class Rule {
     return new Rule(this.id, this.name, this.enabled, this.priority, this.matchMode, conds, acts,
       this.createdAt, this.updatedAt, this.lastTriggeredAt, this.triggerCount);
   }
+
+  toJson(): string {
+    return ruleToJson(this);
+  }
+
+  static fromJson(s: string): Rule | null {
+    return ruleFromJson(s);
+  }
 }
 
 export function ruleToJson(rule: Rule): string {
@@ -205,6 +241,10 @@ export class ConditionEval {
   expect: number;
   actual: number;
   satisfied: boolean;
+  /** SPEC 4 约定字段：条件对象本身 */
+  comparator: Comparator;
+  /** SPEC 4 约定字段：自然语言描述，如「温度 ≥ 28.0℃」 */
+  text: string;
 
   constructor(metric: MetricType = MetricType.TEMPERATURE, op: CompareOp = CompareOp.GTE,
     expect: number = 0, actual: number = 0, satisfied: boolean = false) {
@@ -213,6 +253,8 @@ export class ConditionEval {
     this.expect = expect;
     this.actual = actual;
     this.satisfied = satisfied;
+    this.comparator = new Comparator(metric, op, expect);
+    this.text = EnvSpec.label(metric) + ' ' + opSymbol(op) + ' ' + EnvSpec.format(metric, expect);
   }
 }
 
@@ -292,6 +334,8 @@ export class ExecutionPlan {
   skipped: string[] = [];
   startedAt: number = 0;
   durationMs: number = 0;
+  /** 执行后的设备快照（纯增量扩展字段，便于 Store 一次性替换设备数组） */
+  devices: DeviceState[] = [];
 }
 
 /** 规则校验结果 */
@@ -308,6 +352,81 @@ export class ValidationResult {
   addWarning(msg: string): void {
     this.warnings.push(msg);
   }
+}
+
+/** 空执行计划（降级/并发保护时返回，保证调用方永远拿到非空对象） */
+export function emptyExecutionPlan(startedAt: number = 0): ExecutionPlan {
+  const plan = new ExecutionPlan();
+  plan.startedAt = startedAt;
+  plan.durationMs = 0;
+  return plan;
+}
+
+/** 条件数组 → JSON（Database 分列存储用，独立于整条规则） */
+export function comparatorsToJson(list: Comparator[]): string {
+  const arr: ComparatorJson[] = [];
+  for (let i = 0; i < list.length; i++) {
+    arr.push({ metric: list[i].metric, op: list[i].op, value: list[i].value });
+  }
+  return JSON.stringify(arr);
+}
+
+/** JSON → 条件数组（坏数据返回空数组，绝不抛异常） */
+export function comparatorsFromJson(s: string): Comparator[] {
+  const list: Comparator[] = [];
+  try {
+    const j = JSON.parse(s) as ComparatorJson[];
+    for (let i = 0; i < j.length; i++) {
+      const cj = j[i];
+      list.push(new Comparator(parseMetric(cj.metric), parseCompareOp(cj.op), Number(cj.value)));
+    }
+  } catch (e) {
+    return list;
+  }
+  return list;
+}
+
+/** 动作数组 → JSON */
+export function actionsToJson(list: RuleAction[]): string {
+  const arr: RuleActionJson[] = [];
+  for (let i = 0; i < list.length; i++) {
+    arr.push({ deviceId: list[i].deviceId, property: list[i].property, value: list[i].value });
+  }
+  return JSON.stringify(arr);
+}
+
+/** JSON → 动作数组（坏数据返回空数组） */
+export function actionsFromJson(s: string): RuleAction[] {
+  const list: RuleAction[] = [];
+  try {
+    const j = JSON.parse(s) as RuleActionJson[];
+    for (let i = 0; i < j.length; i++) {
+      const aj = j[i];
+      list.push(new RuleAction(aj.deviceId, parseDeviceProperty(aj.property), aj.value));
+    }
+  } catch (e) {
+    return list;
+  }
+  return list;
+}
+
+/** 由数据库分列字段重建规则（condition/action 分列存 JSON） */
+export function ruleFromParts(id: string, name: string, enabled: boolean, priority: number,
+  matchMode: string, conditionsJson: string, actionsJson: string, createdAt: number,
+  updatedAt: number, lastTriggeredAt: number, triggerCount: number): Rule {
+  return new Rule(id, name, enabled, priority, parseMatchMode(matchMode),
+    comparatorsFromJson(conditionsJson), actionsFromJson(actionsJson), createdAt, updatedAt,
+    lastTriggeredAt, triggerCount);
+}
+
+/** 规则条件列表 → JSON 列（Database 使用） */
+export function ruleConditionsJson(rule: Rule): string {
+  return comparatorsToJson(rule.conditions);
+}
+
+/** 规则动作列表 → JSON 列（Database 使用） */
+export function ruleActionsJson(rule: Rule): string {
+  return actionsToJson(rule.actions);
 }
 
 

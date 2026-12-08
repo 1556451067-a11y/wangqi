@@ -68,6 +68,31 @@ export class EnvMetrics {
   static safeDefault(): EnvMetrics {
     return new EnvMetrics(22, 50, 300, 30, 0);
   }
+
+  toJson(): string {
+    return envToJson(this);
+  }
+
+  static fromJson(s: string): EnvMetrics | null {
+    return envFromJson(s);
+  }
+
+  /** 环境快照是否含非法/缺失字段（引擎与展示前兜底用） */
+  hasMissingField(): boolean {
+    return isNaN(this.temperature) || isNaN(this.humidity) || isNaN(this.lux) ||
+      isNaN(this.pm25);
+  }
+
+  /** 缺字段时逐项回退到安全默认值，返回新对象（不修改原快照） */
+  withSafeFallback(): EnvMetrics {
+    return new EnvMetrics(
+      isNaN(this.temperature) ? 22 : this.temperature,
+      isNaN(this.humidity) ? 50 : this.humidity,
+      isNaN(this.lux) ? 300 : this.lux,
+      isNaN(this.pm25) ? 30 : this.pm25,
+      this.updatedAt
+    );
+  }
 }
 
 interface EnvJson {
@@ -203,5 +228,35 @@ export class EnvSpec {
       text = Math.round(value).toString();
     }
     return text + EnvSpec.unit(metric);
+  }
+}
+
+/**
+ * SPEC 4 中约定的取值范围类名（EnvSpec 为既有实现，此处提供同义门面，避免调用方按 SPEC 书写时找不到符号）。
+ */
+export class EnvRanges {
+  static readonly TEMPERATURE_MIN: number = 16;
+  static readonly TEMPERATURE_MAX: number = 35;
+  static readonly HUMIDITY_MIN: number = 20;
+  static readonly HUMIDITY_MAX: number = 95;
+  static readonly LUX_MIN: number = 0;
+  static readonly LUX_MAX: number = 2000;
+  static readonly PM25_MIN: number = 0;
+  static readonly PM25_MAX: number = 300;
+
+  static clamp(metric: MetricType, value: number): number {
+    return EnvSpec.clamp(metric, value);
+  }
+
+  static rangeOf(metric: MetricType): number[] {
+    return [EnvSpec.min(metric), EnvSpec.max(metric)];
+  }
+
+  static unitOf(metric: MetricType): string {
+    return EnvSpec.unit(metric);
+  }
+
+  static labelOf(metric: MetricType): string {
+    return EnvSpec.label(metric);
   }
 }

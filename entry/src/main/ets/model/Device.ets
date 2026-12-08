@@ -113,6 +113,14 @@ export class DeviceState {
     return d;
   }
 
+  toJson(): string {
+    return deviceToJson(this);
+  }
+
+  static fromJson(s: string): DeviceState | null {
+    return deviceFromJson(s);
+  }
+
   /** 属性转为可存储的字符串值 */
   readProperty(p: DeviceProperty): string {
     if (p === DeviceProperty.POWER) {
@@ -188,6 +196,26 @@ export function deviceFromJson(s: string): DeviceState | null {
   } catch (e) {
     return null;
   }
+}
+
+/** 由数据库行字段重建设备（Data 层使用，异常输入按安全默认值兜底） */
+export function deviceFromParts(id: string, type: string, name: string, power: number,
+  brightness: number, colorTemp: number, targetTemp: number, acMode: string,
+  openPercent: number, level: number, updatedAt: number): DeviceState {
+  return new DeviceState(id, parseDeviceType(type), name, power !== 0, Number(brightness),
+    Number(colorTemp), Number(targetTemp), parseAcMode(acMode), Number(openPercent),
+    Number(level), Number(updatedAt));
+}
+
+/** 是否有值类型物理意义（防止 NaN 落库/渲染） */
+export function isValidDeviceState(d: DeviceState): boolean {
+  if (isNaN(d.brightness) || isNaN(d.colorTemp) || isNaN(d.targetTemp)) {
+    return false;
+  }
+  if (isNaN(d.openPercent) || isNaN(d.level) || isNaN(d.updatedAt)) {
+    return false;
+  }
+  return true;
 }
 
 /** 某设备类型可写的属性集合 */

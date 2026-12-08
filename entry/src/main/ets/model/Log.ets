@@ -32,6 +32,14 @@ export class TriggerLog {
     this.conflicts = conflicts;
     this.triggerCount = triggerCount;
   }
+
+  toJson(): string {
+    return logToJson(this);
+  }
+
+  static fromJson(s: string): TriggerLog | null {
+    return logFromJson(s);
+  }
 }
 
 interface ActionStepJson {
@@ -187,4 +195,110 @@ export function logFromJson(s: string): TriggerLog | null {
   } catch (e) {
     return null;
   }
+}
+
+/** 字符串数组 → JSON（Database 分列存储用） */
+export function stringListToJson(list: string[]): string {
+  return JSON.stringify(list);
+}
+
+/** JSON → 字符串数组（坏数据返回空数组） */
+export function stringListFromJson(s: string): string[] {
+  try {
+    return JSON.parse(s) as string[];
+  } catch (e) {
+    return [];
+  }
+}
+
+/** 动作步骤数组 → JSON */
+export function actionListToJson(list: ActionStep[]): string {
+  const arr: ActionStepJson[] = [];
+  for (let i = 0; i < list.length; i++) {
+    arr.push(actionToJson(list[i]));
+  }
+  return JSON.stringify(arr);
+}
+
+/** JSON → 动作步骤数组（坏数据返回空数组） */
+export function actionListFromJson(s: string): ActionStep[] {
+  const list: ActionStep[] = [];
+  try {
+    const j = JSON.parse(s) as ActionStepJson[];
+    for (let i = 0; i < j.length; i++) {
+      list.push(actionFromJson(j[i]));
+    }
+  } catch (e) {
+    return list;
+  }
+  return list;
+}
+
+/** 设备变化数组 → JSON */
+export function changeListToJson(list: DeviceChange[]): string {
+  const arr: DeviceChangeJson[] = [];
+  for (let i = 0; i < list.length; i++) {
+    const c = list[i];
+    const cj: DeviceChangeJson = {
+      deviceId: c.deviceId, deviceName: c.deviceName, property: c.property,
+      fromText: c.fromText, toText: c.toText
+    };
+    arr.push(cj);
+  }
+  return JSON.stringify(arr);
+}
+
+/** JSON → 设备变化数组（坏数据返回空数组） */
+export function changeListFromJson(s: string): DeviceChange[] {
+  const list: DeviceChange[] = [];
+  try {
+    const j = JSON.parse(s) as DeviceChangeJson[];
+    for (let i = 0; i < j.length; i++) {
+      list.push(changeFromJson(j[i]));
+    }
+  } catch (e) {
+    return list;
+  }
+  return list;
+}
+
+/** 冲突数组 → JSON */
+export function conflictListToJson(list: Conflict[]): string {
+  const arr: ConflictJson[] = [];
+  for (let i = 0; i < list.length; i++) {
+    const c = list[i];
+    const cj: ConflictJson = {
+      deviceId: c.deviceId, deviceName: c.deviceName, property: c.property,
+      winnerRuleId: c.winnerRuleId, winnerRuleName: c.winnerRuleName,
+      loserRuleIds: c.loserRuleIds, loserRuleNames: c.loserRuleNames,
+      values: c.values, reason: c.reason
+    };
+    arr.push(cj);
+  }
+  return JSON.stringify(arr);
+}
+
+/** JSON → 冲突数组（坏数据返回空数组） */
+export function conflictListFromJson(s: string): Conflict[] {
+  const list: Conflict[] = [];
+  try {
+    const j = JSON.parse(s) as ConflictJson[];
+    for (let i = 0; i < j.length; i++) {
+      list.push(conflictFromJson(j[i]));
+    }
+  } catch (e) {
+    return list;
+  }
+  return list;
+}
+
+/** 由数据库分列字段重建执行日志（env 为 JSON，ruleId/规则名/动作/变化/冲突均为 JSON 列） */
+export function logFromParts(id: string, ts: number, source: string, scenarioName: string,
+  envJson: string, matchedIdsJson: string, matchedNamesJson: string, actionsJson: string,
+  changesJson: string, conflictsJson: string, triggerCount: number): TriggerLog {
+  const parsedEnv: EnvMetrics | null = envFromJson(envJson);
+  const env: EnvMetrics = parsedEnv !== null ? parsedEnv : EnvMetrics.safeDefault();
+  return new TriggerLog(id, ts, source, scenarioName, env, stringListFromJson(matchedIdsJson),
+    stringListFromJson(matchedNamesJson), actionListFromJson(actionsJson),
+    changeListFromJson(changesJson), conflictListFromJson(conflictsJson), triggerCount);
 }
