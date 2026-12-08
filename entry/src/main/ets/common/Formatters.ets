@@ -193,20 +193,20 @@ export class Fmt {
     return Fmt.propertyValueText(p, value);
   }
 
-  /** 设备卡片副标题：如「亮度 60% · 色温 4200K」 */
+  /** 设备卡片副标题：短文案，保证两列卡片不截断 */
   static deviceSummary(d: DeviceState): string {
     if (d.type === DeviceType.LIGHT) {
       if (!d.power) {
         return '已关闭';
       }
-      return '亮度 ' + Math.round(d.brightness) + '% · ' + Math.round(d.colorTemp) + 'K';
+      return '亮度 ' + Math.round(d.brightness) + '%';
     }
     if (d.type === DeviceType.AC) {
       if (!d.power) {
         return '已关闭';
       }
-      return Fmt.acModeLabel(d.acMode) + ' · ' + Fmt.propertyValueText(DeviceProperty.TARGET_TEMP,
-        d.targetTemp.toString());
+      return Fmt.acModeLabel(d.acMode) + ' ' +
+        Fmt.propertyValueText(DeviceProperty.TARGET_TEMP, d.targetTemp.toString());
     }
     if (d.type === DeviceType.CURTAIN) {
       return '开合 ' + Math.round(d.openPercent) + '%';
@@ -214,7 +214,7 @@ export class Fmt {
     if (!d.power) {
       return '已关闭';
     }
-    return '运行中 · ' + Math.round(d.level) + ' 档';
+    return Math.round(d.level) + ' 档';
   }
 
   /** 条件文案：温度 ≥ 28℃ */
