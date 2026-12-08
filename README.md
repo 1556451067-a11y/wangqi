@@ -435,7 +435,7 @@ hdc shell aa test -b com.qiju.habitat -m entry_test -s unittest OpenHarmonyTestR
 | 12 | `43fde75` | `docs: README、需求说明书、架构图与运行截图` | 文档、架构图、14 张运行截图 |
 | 13 | `d064621` | `fix: 修正规则冲突计数与文档口径，补充工程脚手架` | 同值不冲突修复、文档口径、mock 配置 |
 
-> 后续还有 2 次提交用于收尾：一次为「浅色主题层次、场景摘要、日志列表与 Hero 等级色」的视觉打磨，一次为最终截图/报告归档；完整哈希以 `git log --oneline --graph` 为准。GitHub 账号 **1556451067-a11y**，仓库：<https://github.com/1556451067-a11y/wangqi>。
+> 后续还有 3 次提交用于收尾：「浅色主题层次、场景摘要、日志列表与 Hero 等级色」视觉打磨、最终截图/报告归档、演示视频与推送说明；完整哈希以 `git log --oneline --graph` 为准。GitHub 账号 **1556451067-a11y**，仓库：<https://github.com/1556451067-a11y/wangqi>。
 
 > 提交哈希以仓库实际历史为准，可通过 `git log --oneline --graph` 核验；GitHub 账号 **1556451067-a11y**，仓库：<https://github.com/1556451067-a11y/wangqi>。
 
@@ -454,6 +454,8 @@ hdc shell aa test -b com.qiju.habitat -m entry_test -s unittest OpenHarmonyTestR
 | 单元测试日志 | `docs/evidence/test_run.log` | hdc + aa test 原始输出：Tests run: 13, Pass: 13 |
 | 测试结果图 | `docs/figures/fig5_1.png` | 13 条 Hypium 用例执行结果渲染图 |
 | 期末个人报告 | `docs/期末大作业报告-20230313208-刘保罗.docx` | 42 页，按课程模板撰写（第 1–6 章 + 参考资料） |
+| 运行演示视频 | docs/demo/qiju-demo.mp4 | 模拟器真实操作：首页 → 场景演练 → 轨迹与冲突 → 日志 → 主题切换 → 规则编辑 |
+| 推送说明 | docs/如何推送到GitHub.md | 远程配置、Token 推送与交付核验清单 |
 
 ---
 
