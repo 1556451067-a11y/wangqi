@@ -419,21 +419,23 @@ hdc shell aa test -b com.qiju.habitat -m entry_test -s unittest OpenHarmonyTestR
 
 仓库提交按「工程 → 模型 → 引擎 → 持久化 → 状态 → UI → 测试 → 文档 → 修复」分阶段真实提交，每个提交只包含对应文件，提交作者为 `1556451067-a11y <366519226+1556451067-a11y@users.noreply.github.com>`：
 
-| # | 提交说明 | 主要内容 |
-|---|---|---|
-| 1 | `chore: 初始化鸿蒙工程与视觉设计令牌` | 工程骨架、Theme/Formatters、模型、图标资源 |
-| 2 | `feat(model): 建立设备、环境与规则数据模型` | Device / Env / Rule / Log / Scenario / Settings |
-| 3 | `feat(engine): 实现规则匹配、优先级排序与冲突裁决` | RuleEngine 核心执行链路 |
-| 4 | `feat(engine): 增加动作钳制、非法输入跳过与舒适度评分` | 钳制、skipped、Metrics、SeedData |
-| 5 | `feat(data): 接入关系型数据库与 Preferences 持久化` | Database / PreferenceStore / Repository |
-| 6 | `feat(store): 实现 V2 全局状态与联动执行编排` | AppStore（`@ObservedV2` / `@Trace`） |
-| 7 | `feat(ui): 控制台环境面板、设备卡片与舒适度环` | HomeView 与基础组件 |
-| 8 | `feat(ui): 规则中心与规则编辑器（条件/动作/冲突预检）` | RulesView、RuleEditorPage、RuleValidator 协同 |
-| 9 | `feat(ui): 场景演练、执行轨迹弹层与日志时间线` | ScenarioView、TraceSheet、LogsView |
-| 10 | `feat(ui): 关于页、深浅主题与空态反馈` | AboutView、主题切换、空态/Toast/确认弹窗 |
-| 11 | `test: 规则引擎与校验共 13 条单元测试` | ohosTest 13 条 Hypium 用例 |
-| 12 | `docs: README、需求说明书与运行截图` | 本文档、需求说明书、截图与架构图 |
-| 13 | `fix: 修复同优先级冲突裁决顺序并补充回归测试` | 稳定排序修复与回归用例 |
+| # | Commit | 提交说明 | 主要内容 |
+|---|---|---|---|
+| 1 | `407feca` | `chore: 初始化鸿蒙工程与视觉设计令牌` | 工程骨架、Theme/Formatters、模型、37 个 SVG 图标 |
+| 2 | `8ff1256` | `feat(model): 建立设备、环境、规则与日志数据模型` | Device / Env / Rule / Log / Scenario / Settings |
+| 3 | `521a116` | `feat(engine): 实现规则匹配、优先级排序与冲突裁决引擎` | RuleEngine.execute 核心执行链路 |
+| 4 | `7e586a8` | `feat(engine): 增加规则校验、舒适度评分与种子数据` | RuleValidator / Metrics / SeedData |
+| 5 | `50d14ab` | `feat(data): 接入关系型数据库与 Preferences 持久化` | Database / PreferenceStore / Repository |
+| 6 | `399eecf` | `feat(store): 实现 ArkUI V2 全局状态与联动执行编排` | AppStore（`@ObservedV2` / `@Trace`） |
+| 7 | `42ef6bc` | `feat(ui): 搭建玻璃拟态基础组件与视觉令牌` | 12 个基础组件与 UiHelpers |
+| 8 | `39d2ffe` | `feat(ui): 实现规则中心与规则编辑器（冲突预检）` | RulesView、RuleEditorPage、RuleCard |
+| 9 | `6408401` | `feat(ui): 实现控制台、设备控制、场景演练与执行日志` | Home/Scenario/Logs/About、DeviceSheet、TraceSheet |
+| 10 | `ebc05b1` | `style: 适配沉浸式系统栏、主题切换与设备卡片排版` | EntryAbility、module.json5、图标、Formatters |
+| 11 | `09d6f6a` | `test: 补充 13 条规则引擎/校验/持久化单元测试` | ohosTest 13 条 Hypium 用例（8+2+1+2） |
+| 12 | `43fde75` | `docs: README、需求说明书、架构图与运行截图` | 文档、架构图、14 张运行截图 |
+| 13 | `d064621` | `fix: 修正规则冲突计数与文档口径，补充工程脚手架` | 同值不冲突修复、文档口径、mock 配置 |
+
+> 后续还有 2 次提交用于收尾：一次为「浅色主题层次、场景摘要、日志列表与 Hero 等级色」的视觉打磨，一次为最终截图/报告归档；完整哈希以 `git log --oneline --graph` 为准。GitHub 账号 **1556451067-a11y**，仓库：<https://github.com/1556451067-a11y/wangqi>。
 
 > 提交哈希以仓库实际历史为准，可通过 `git log --oneline --graph` 核验；GitHub 账号 **1556451067-a11y**，仓库：<https://github.com/1556451067-a11y/wangqi>。
 
@@ -449,6 +451,9 @@ hdc shell aa test -b com.qiju.habitat -m entry_test -s unittest OpenHarmonyTestR
 | 数据流图 | `docs/diagrams/dataflow.png` | RDB / Preferences 与冷启动恢复链路 |
 | 运行截图 | `docs/screenshots/01–14*.jpeg` | 见[界面预览](#-界面预览) |
 | 品牌 logo | `docs/assets/logo.png` | 512×512 透明底，白色/青色房子 + 星光 |
+| 单元测试日志 | `docs/evidence/test_run.log` | hdc + aa test 原始输出：Tests run: 13, Pass: 13 |
+| 测试结果图 | `docs/figures/fig5_1.png` | 13 条 Hypium 用例执行结果渲染图 |
+| 期末个人报告 | `docs/期末大作业报告-20230313208-刘保罗.docx` | 42 页，按课程模板撰写（第 1–6 章 + 参考资料） |
 
 ---
 
