@@ -102,7 +102,7 @@ export struct AboutView {
       palette: this.palette,
       contentPadding: Space.XL,
       radius: Radius.HERO,
-      tinted: true,
+      tinted: this.palette.isDark,
       active: false,
       onTap: () => {
       }

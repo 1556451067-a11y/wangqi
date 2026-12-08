@@ -55,6 +55,20 @@ export struct HomeView {
     return levelColor(this.palette, Metrics.comfortLevel(this.comfortScore()).colorKey);
   }
 
+  private levelToneKey(): string {
+    const score = this.comfortScore();
+    if (score >= 85) {
+      return 'success';
+    }
+    if (score >= 70) {
+      return 'primary';
+    }
+    if (score >= 55) {
+      return 'warning';
+    }
+    return 'danger';
+  }
+
   private enabledCount(): number {
     let count = 0;
     for (let i = 0; i < this.store.rules.length; i++) {
@@ -171,7 +185,7 @@ export struct HomeView {
       palette: this.palette,
       contentPadding: Space.XL,
       radius: Radius.HERO,
-      tinted: true,
+      tinted: this.palette.isDark,
       active: false,
       onTap: () => {
       }
@@ -196,7 +210,7 @@ export struct HomeView {
             StatusPill({
               palette: this.palette,
               text: this.levelText(),
-              tone: 'success',
+              tone: this.levelToneKey(),
               dot: true
             })
           }

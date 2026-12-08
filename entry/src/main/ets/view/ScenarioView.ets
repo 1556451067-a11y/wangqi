@@ -9,7 +9,7 @@ import { GlassCard } from '../components/GlassCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusPill } from '../components/StatusPill';
 import { iconByName } from '../components/Icons';
-import { envSummary, planFromLog } from '../components/UiHelpers';
+import { envCompact, envSummary, planFromLog } from '../components/UiHelpers';
 
 /**
  * 场景演练：4 组预设 + 自定义场景。
@@ -84,7 +84,7 @@ export struct ScenarioView {
   private recentLogs(): TriggerLog[] {
     const result: TriggerLog[] = [];
     for (let i = 0; i < this.store.logs.length && result.length < 5; i++) {
-      if (this.store.logs[i].scenarioName.length > 0) {
+      if (this.store.logs[i].source.startsWith('SCENARIO')) {
         result.push(this.store.logs[i]);
       }
     }
@@ -169,10 +169,11 @@ export struct ScenarioView {
               .fontColor(this.palette.textPrimary)
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
-            Text(envSummary(scenario.env))
+            Text(envCompact(scenario.env))
               .fontSize(FontS.MICRO)
               .fontColor(this.palette.textTertiary)
-              .maxLines(1)
+              .maxLines(2)
+              .lineHeight(16)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
           }
           .alignItems(HorizontalAlign.Start)

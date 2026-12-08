@@ -336,42 +336,35 @@ export class RuleEngine {
           step.note = '与已执行动作「' + existing.ruleName + '」一致';
           plan.actions.push(step);
         } else if (existing !== undefined) {
-          if (existing.value !== normalized) {
-            // 目标值不同：真正冲突，后写被覆盖、不改变最终值
-            step.overridden = true;
-            step.note = '被『' + existing.ruleName + '』(P' + existing.priority + ') 覆盖';
-            plan.actions.push(step);
+          // 目标值不同：真正冲突，后写被覆盖、不改变最终值
+          step.overridden = true;
+          step.note = '被『' + existing.ruleName + '』(P' + existing.priority + ') 覆盖';
+          plan.actions.push(step);
 
-            const idx: number | undefined = conflictIndex.get(key);
-            if (idx !== undefined) {
-              const old: Conflict = plan.conflicts[idx];
-              old.loserRuleIds.push(rule.id);
-              old.loserRuleNames.push(rule.name);
-            } else {
-              const conflict: Conflict = new Conflict();
-              conflict.deviceId = device.id;
-              conflict.deviceName = device.name;
-              conflict.property = action.property;
-              conflict.winnerRuleId = existing.ruleId;
-              conflict.winnerRuleName = existing.ruleName;
-              conflict.loserRuleIds.push(rule.id);
-              conflict.loserRuleNames.push(rule.name);
-              conflict.values = Fmt.propertyLabel(action.property) + ' ' + toText + ' → ' +
-                Fmt.propertyValueText(action.property, existing.value);
-              if (existing.priority === rule.priority) {
-                conflict.reason = '优先级相同，按创建时间较早的规则优先';
-              } else {
-                conflict.reason = '优先级更高者先执行，『' + existing.ruleName + '』(P' +
-                  existing.priority + ') 胜出';
-              }
-              plan.conflicts.push(conflict);
-              conflictIndex.set(key, plan.conflicts.length - 1);
-            }
+          const idx: number | undefined = conflictIndex.get(key);
+          if (idx !== undefined) {
+            const old: Conflict = plan.conflicts[idx];
+            old.loserRuleIds.push(rule.id);
+            old.loserRuleNames.push(rule.name);
           } else {
-            // 目标值与已执行动作一致：不是冲突，仅记录"一致"说明
-            step.overridden = false;
-            step.note = '与已执行动作一致';
-            plan.actions.push(step);
+            const conflict: Conflict = new Conflict();
+            conflict.deviceId = device.id;
+            conflict.deviceName = device.name;
+            conflict.property = action.property;
+            conflict.winnerRuleId = existing.ruleId;
+            conflict.winnerRuleName = existing.ruleName;
+            conflict.loserRuleIds.push(rule.id);
+            conflict.loserRuleNames.push(rule.name);
+            conflict.values = Fmt.propertyLabel(action.property) + ' ' + toText + ' → ' +
+              Fmt.propertyValueText(action.property, existing.value);
+            if (existing.priority === rule.priority) {
+              conflict.reason = '优先级相同，按创建时间较早的规则优先';
+            } else {
+              conflict.reason = '优先级更高者先执行，『' + existing.ruleName + '』(P' +
+                existing.priority + ') 胜出';
+            }
+            plan.conflicts.push(conflict);
+            conflictIndex.set(key, plan.conflicts.length - 1);
           }
         } else {
           // 首次写入：立即生效

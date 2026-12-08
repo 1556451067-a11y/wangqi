@@ -1147,7 +1147,7 @@ export struct RuleEditorPage {
             .fontSize(FontS.H3)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.theme.textPrimary)
-          Text('保存前检查与其他启用规则的属性写冲突')
+          Text('保存前检查属性写冲突')
             .fontSize(FontS.MICRO)
             .fontColor(this.theme.textTertiary)
             .layoutWeight(1)

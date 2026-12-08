@@ -68,7 +68,7 @@ function makeLight(): Palette {
   p.bgBottom = '#E7EDF8';
   p.bgElevated = '#FFFFFF';
   p.surface = 'rgba(255,255,255,0.78)';
-  p.surfaceStrong = 'rgba(255,255,255,0.94)';
+  p.surfaceStrong = 'rgba(14,26,44,0.07)';
   p.surfaceActive = 'rgba(18,184,162,0.10)';
   p.stroke = 'rgba(14,26,44,0.08)';
   p.strokeStrong = 'rgba(14,26,44,0.16)';

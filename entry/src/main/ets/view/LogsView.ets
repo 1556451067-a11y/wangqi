@@ -336,16 +336,17 @@ export struct LogsView {
           }
         })
       } else {
-        Scroll() {
-          Column({ space: Space.M }) {
-            ForEach(this.filteredLogs(), (log: TriggerLog) => {
+        List({ space: Space.M }) {
+          ForEach(this.filteredLogs(), (log: TriggerLog) => {
+            ListItem() {
               this.LogItem(log)
-            }, (log: TriggerLog) => log.id + (this.expandedId === log.id ? '_open' : '_close'))
+            }
+          }, (log: TriggerLog) => log.id + (this.expandedId === log.id ? '_open' : '_close'))
+          ListItem() {
             Text('')
               .width('100%')
               .height(Space.XXL)
           }
-          .width('100%')
         }
         .layoutWeight(1)
         .width('100%')

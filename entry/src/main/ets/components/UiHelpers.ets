@@ -23,6 +23,14 @@ export function envSummary(env: EnvMetrics): string {
     EnvSpec.format(MetricType.PM25, env.pm25);
 }
 
+/** 环境紧凑摘要（场景卡半宽场景用）：29.5℃ · 78% · 40lx · PM35 */
+export function envCompact(env: EnvMetrics): string {
+  return EnvSpec.format(MetricType.TEMPERATURE, env.temperature) + ' · ' +
+    EnvSpec.format(MetricType.HUMIDITY, env.humidity) + ' · ' +
+    EnvSpec.format(MetricType.LUX, env.lux) + ' · PM' +
+    Math.round(env.pm25).toString();
+}
+
 /** 按 id 找设备名称（找不到返回原 id，引擎已保证设备存在时才有动作） */
 export function deviceNameOf(devices: DeviceState[], id: string): string {
   for (let i = 0; i < devices.length; i++) {
